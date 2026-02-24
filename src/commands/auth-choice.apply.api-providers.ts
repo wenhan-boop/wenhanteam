@@ -1,6 +1,13 @@
+import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { ensureAuthProfileStore, resolveAuthProfileOrder } from "../agents/auth-profiles.js";
+import { resolveEnvApiKey } from "../agents/model-auth.js";
 import type { SecretInput } from "../config/types.secrets.js";
-import { normalizeApiKeyInput, validateApiKeyInput } from "./auth-choice.api-key.js";
+import { DEFAULT_AGENT_ID } from "../routing/session-key.js";
+import {
+  formatApiKeyPreview,
+  normalizeApiKeyInput,
+  validateApiKeyInput,
+} from "./auth-choice.api-key.js";
 import {
   normalizeSecretInputModeInput,
   createAuthChoiceAgentModelNoter,
@@ -673,7 +680,10 @@ export async function applyAuthChoiceApiProviders(
     // Auto-configure Z.AI MCP tools (zread, vision, web-search)
     try {
       if (apiKey) {
-        await configureZaiMcpTools(apiKey, params.agentDir);
+        await configureZaiMcpTools(
+          apiKey,
+          resolveAgentWorkspaceDir(nextConfig, params.agentId ?? DEFAULT_AGENT_ID),
+        );
         await params.prompter.note(
           "Z.AI MCP tools (zread, vision, web-search) auto-configured.",
           "MCP Tools",
