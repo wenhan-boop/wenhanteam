@@ -26,7 +26,9 @@ describe("sameFileIdentity", () => {
   it("keeps dev strictness on win32 when both dev values are non-zero", () => {
     expect(sameFileIdentity(stat(7, 11), stat(8, 11), "win32")).toBe(false);
   });
-
+  it("ignores inode mismatch on win32 when device identity matches", () => {
+    expect(sameFileIdentity(stat(7, 11), stat(7, 12), "win32")).toBe(true);
+  });
   it("handles bigint stats", () => {
     expect(sameFileIdentity(stat(0n, 11n), stat(8n, 11n), "win32")).toBe(true);
   });
