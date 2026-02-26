@@ -710,6 +710,7 @@ export async function runEmbeddedAttempt(
         params.streamParams,
         params.thinkLevel,
         sessionAgentId,
+        params.model.maxTokens,
       );
 
       if (cacheTrace) {
