@@ -1,0 +1,20 @@
+diff --git a/dist/providers/anthropic.js b/dist/providers/anthropic.js
+index 0bf2b894799bbc9ef5fda07bc44ea4301c9f395a..854913393be519b6e02a2b0f4d29c88c9a8dfa8e 100644
+--- a/dist/providers/anthropic.js
++++ b/dist/providers/anthropic.js
+@@ -580,13 +580,13 @@ function convertMessages(messages, model, isOAuthToken, cacheControl) {
+                     if (!block.thinkingSignature || block.thinkingSignature.trim().length === 0) {
+                         blocks.push({
+                             type: "text",
+-                            text: sanitizeSurrogates(block.thinking),
++                            text: block.thinking,
+                         });
+                     }
+                     else {
+                         blocks.push({
+                             type: "thinking",
+-                            thinking: sanitizeSurrogates(block.thinking),
++                            thinking: block.thinking,
+                             signature: block.thinkingSignature,
+                         });
+                     }
