@@ -1,3 +1,5 @@
+import { EventEmitter } from "node:events";
+import net from "node:net";
 import os from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -171,15 +173,42 @@ describe("resolveGatewayClientIp", () => {
 });
 
 describe("canBindToHost", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("returns true for a bindable address", async () => {
     const result = await canBindToHost("127.0.0.1");
     expect(result).toBe(true);
   });
 
-  it("returns false for an address that cannot be bound", async () => {
-    // 192.0.2.1 is in TEST-NET-1 (RFC 5737) — never routable or bindable
-    const result = await canBindToHost("192.0.2.1");
+  it("returns false and closes the server on bind error", async () => {
+    const fakeServer = new EventEmitter() as EventEmitter & { listen: unknown; close: unknown };
+    fakeServer.listen = vi.fn(() => {
+      process.nextTick(() => fakeServer.emit("error", new Error("EADDRNOTAVAIL")));
+      return fakeServer;
+    });
+    fakeServer.close = vi.fn();
+    vi.spyOn(net, "createServer").mockReturnValueOnce(fakeServer as net.Server);
+
+    const result = await canBindToHost("10.255.255.1");
     expect(result).toBe(false);
+    expect(fakeServer.close).toHaveBeenCalled();
+  });
+
+  it("returns false after timeout when listen stalls", async () => {
+    vi.useFakeTimers();
+    const fakeServer = new EventEmitter() as EventEmitter & { listen: unknown; close: unknown };
+    fakeServer.listen = vi.fn(() => fakeServer); // never emits
+    fakeServer.close = vi.fn();
+    vi.spyOn(net, "createServer").mockReturnValueOnce(fakeServer as net.Server);
+
+    const promise = canBindToHost("10.255.255.1");
+    await vi.advanceTimersByTimeAsync(3_000);
+
+    expect(await promise).toBe(false);
+    expect(fakeServer.close).toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });
 
