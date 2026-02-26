@@ -11,6 +11,10 @@ describe("normalizeSandboxHostPath", () => {
   it("normalizes dot segments and strips trailing slash", () => {
     expect(normalizeSandboxHostPath("/tmp/a/../b//")).toBe("/tmp/b");
   });
+
+  it("normalizes windows-style separators to POSIX", () => {
+    expect(normalizeSandboxHostPath("C:\\tmp\\a\\..\\b\\\\")).toBe("C:/tmp/b");
+  });
 });
 
 describe("resolveSandboxHostPathViaExistingAncestor", () => {

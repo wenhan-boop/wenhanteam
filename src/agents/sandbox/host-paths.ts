@@ -6,7 +6,8 @@ import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js
  */
 export function normalizeSandboxHostPath(raw: string): string {
   const trimmed = raw.trim();
-  return posix.normalize(trimmed).replace(/\/+$/, "") || "/";
+  const posixLike = trimmed.replace(/\\/g, "/");
+  return posix.normalize(posixLike).replace(/\/+$/, "") || "/";
 }
 
 /**
