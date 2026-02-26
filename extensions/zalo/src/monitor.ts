@@ -358,7 +358,8 @@ async function processMessageWithPipeline(params: {
     configuredGroupAllowFrom: groupAllowFrom,
     senderId,
     isSenderAllowed: isZaloSenderAllowed,
-    readAllowFromStore: () => core.channel.pairing.readAllowFromStore("zalo"),
+    readAllowFromStore: () =>
+      core.channel.pairing.readAllowFromStore("zalo", undefined, account.accountId),
     shouldComputeCommandAuthorized: (body, cfg) =>
       core.channel.commands.shouldComputeCommandAuthorized(body, cfg),
     resolveCommandAuthorizedFromAuthorizers: (params) =>
@@ -379,6 +380,7 @@ async function processMessageWithPipeline(params: {
           const { code, created } = await core.channel.pairing.upsertPairingRequest({
             channel: "zalo",
             id: senderId,
+            accountId: account.accountId,
             meta: { name: senderName ?? undefined },
           });
 
