@@ -1,6 +1,7 @@
 import os from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  canBindToHost,
   isPrivateOrLoopbackAddress,
   isSecureWebSocketUrl,
   isTrustedProxyAddress,
@@ -166,6 +167,19 @@ describe("resolveGatewayClientIp", () => {
       trustedProxies: ["127.0.0.1"],
     });
     expect(ip).toBe("2001:db8::5");
+  });
+});
+
+describe("canBindToHost", () => {
+  it("returns true for a bindable address", async () => {
+    const result = await canBindToHost("127.0.0.1");
+    expect(result).toBe(true);
+  });
+
+  it("returns false for an address that cannot be bound", async () => {
+    // 192.0.2.1 is in TEST-NET-1 (RFC 5737) — never routable or bindable
+    const result = await canBindToHost("192.0.2.1");
+    expect(result).toBe(false);
   });
 });
 
