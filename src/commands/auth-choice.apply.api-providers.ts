@@ -1,5 +1,6 @@
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { ensureAuthProfileStore, resolveAuthProfileOrder } from "../agents/auth-profiles.js";
+import type { SecretInput } from "../config/types.secrets.js";
 import { resolveEnvApiKey } from "../agents/model-auth.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { DEFAULT_AGENT_ID } from "../routing/session-key.js";
